@@ -1,0 +1,105 @@
+以下是我们当前本地渲染工厂 `kaoyan-math-factory`（Manim Community v0.22 + edge-tts + FFmpeg）实际使用的分镜 JSON Schema 与一集完整示例，请按此规范 100% 对齐输出：
+
+### 1. 硬约束（渲染器要求，必须遵守）
+- **画风与底色**：浅云白护眼底 `#F4F7FB`，深色文字 `#0F172A`，高对比几何色固定为：
+  - `COLOR_R`（主微元/半径）：`#0EA5E9`
+  - `COLOR_DR`（径向/维度一）：`#10B981`
+  - `COLOR_ARC`（高亮核心因子/对照）：`#F59E0B`
+  - `COLOR_DZ`（竖直/维度二）：`#F43F5E`
+  - `COLOR_THETA`（夹角/辅助）：`#7C3AED`
+- **字幕安全区**：底部 22% 区域专留给 FFmpeg 烧录胶囊字幕，**禁止**在 `visual_cue` 或布局里要求文字/公式放底部。所有 2D 公式卡片只能放 `top` / `upper_left` / `upper_right` / `center_upper`。
+- **公式纯度**：`latex_overlays` 中**必须是纯 ASCII LaTeX，严禁出现任何中文字符**（中文说明必须拆到 `cn_labels` 或 `subtitle` 字段，因为本地 MiKTeX 默认不编译数学模式下的中文）。
+- **场景命名**：每集固定 5 段（或 4~6 段），`scene_class` 必须用合法 Python 类名（大驼峰，如 `S1Hook`、`S2Geometry`）。
+- **音画分离**：`build.py` 采用“以音定画”，会自动测量 `edge-tts` 配音时长并对齐视频长度，所以不需要强行卡死每一帧的秒数，只要给出预估 `duration_sec` 供节奏参考即可。
+
+### 2. 字段说明
+- `lesson_id`：课程唯一英文 ID（用作输出文件名）
+- `title`：微课中文标题
+- `chapter`：所属章节名称
+- `target_exams`：适用考卷，如 `["数一"]` 或 `["数一", "数二", "数三"]`
+- `voice`：默认 `"zh-CN-YunxiNeural"`（男声）或 `"zh-CN-XiaoxiaoNeural"`（女声）
+- `voice_rate`：默认 `"-4%"`
+- `bgm_file`：默认 `"assets/bgm.mp3"`（可选）
+- `theme`：固定 `"light_v2"`
+- `scenes`：数组，每个元素包含：
+  - `scene_class`：对应 Manim 的 `ThreeDScene` 类名
+  - `header`：屏幕顶部常驻标题（≤ 18 个字）
+  - `duration_sec`：预估时长（秒）
+  - `text`：喂给 `edge-tts` 的口播稿（自然口语，适当用逗号断句，避免难读缩写）
+  - `latex_overlays`：纯 ASCII LaTeX 字符串数组（不含中文）
+  - `cn_labels`：屏幕上的中文标签/卡片短句数组（尽量简短）
+  - `layout_zone`：2D 卡片允许放置的位置，如 `["top", "upper_left", "upper_right"]`
+  - `camera`：`phi_deg` / `theta_deg` / `zoom` 建议初始视角及运镜动作
+  - `manim_visual_cue`：给后续代码生成模型看的 3D 几何动作说明
+
+### 3. 一集完整 JSON 示例
+```json
+{
+  "lesson_id": "calc_ch09_cylindrical_dv",
+  "chapter": "重积分",
+  "title": "三重积分柱坐标变换：为什么多出一个 r？",
+  "target_exams": ["数一"],
+  "total_duration_sec": 145,
+  "voice": "zh-CN-YunxiNeural",
+  "voice_rate": "-4%",
+  "bgm_file": "assets/bgm.mp3",
+  "theme": "light_v2",
+  "scenes": [
+    {
+      "scene_class": "S1Hook",
+      "header": "柱坐标变换：为什么多出一个 r ？",
+      "duration_sec": 24,
+      "text": "做考研高数三重积分时，一遇到圆柱体或旋转抛物面，我们都会换成柱坐标。但很多同学背公式时总卡在这里：直角坐标是 dx dy dz，怎么换成柱坐标就凭空多出一个 r 呢？今天用三分钟，从立体几何的角度彻底看懂它，以后考场上再也不会忘。",
+      "latex_overlays": ["dV = dx\\,dy\\,dz", "dV = r\\,dr\\,d\\theta\\,dz"],
+      "cn_labels": ["这个 r 是哪来的？"],
+      "layout_zone": ["top", "upper_left"],
+      "camera": { "phi_deg": 62, "theta_deg": -46, "zoom": 0.84, "motion": "slow_orbit" },
+      "manim_visual_cue": "先展示直角坐标网格下的灰色小立方体，淡出后切换为浅灰极坐标同心圆网格与天蓝色(#0EA5E9)扇柱微元，顶部公式卡片高亮琥珀色(#F59E0B)因子 r。"
+    },
+    {
+      "scene_class": "S2TopProjection",
+      "header": "俯视 xy 平面：三条边长到底是多少？",
+      "duration_sec": 30,
+      "text": "把视角压到 xy 平面俯视。柱坐标切出来的是一块扇环形小片，竖直方向的高度很简单，就是 dz。水平方向有两条边：沿着半径往外伸出的厚度是 dr。那横向这条圆弧边长是多少？千万别写成 dθ！因为 dθ 只是夹角的弧度，不是长度。弧长等于半径乘以圆心角，所以这条圆弧的长度是 r 乘以 dθ。",
+      "latex_overlays": ["dz", "dr", "d\\theta", "r\\,d\\theta"],
+      "cn_labels": ["高度 =", "径向厚 =", "弧长 =", "dθ 是角度\n乘 r 才是弧长"],
+      "layout_zone": ["top", "upper_left"],
+      "camera": { "phi_deg": 60, "theta_deg": -45, "zoom": 0.84, "motion": "move_to_top_down_phi_4" },
+      "manim_visual_cue": "先用珊瑚红(#F43F5E)高亮竖直边 dz，再平滑压到 phi=4° 俯视图；用紫色(#7C3AED)画夹角弧 dθ，翡翠绿(#10B981)高亮径向边 dr，琥珀橙(#F59E0B)描粗内弧长 r·dθ，所有标签卡片垂直排列在左上角。"
+    },
+    {
+      "scene_class": "S3RadialCompare",
+      "header": "远近对比：dr、dθ、dz 完全相同",
+      "duration_sec": 32,
+      "text": "我们把镜头拉回立体视角，做一个直观对比。看内圈和外圈这两个扇柱：它们的 dr、dθ、dz 完全一模一样。但靠在 z 轴旁边的内圈扇块又窄又小，而离轴越远的外圈扇块明显宽得多。原因很简单，同样张开一个 dθ 的角，半径 r 越大，扫出去的圆弧就越长。所以多出来的这个 r，本质上是把角度换算成弧长的比例因子，也就是雅可比行列式的绝对值。",
+      "latex_overlays": ["|J| = \\left|\\frac{\\partial(x,y,z)}{\\partial(r,\\theta,z)}\\right| = r"],
+      "cn_labels": ["内圈 r=0.75（窄）", "外圈 r=2.55（宽 3.4 倍！）"],
+      "layout_zone": ["top", "upper_left", "upper_right"],
+      "camera": { "phi_deg": 56, "theta_deg": -46, "zoom": 0.82, "motion": "slow_orbit" },
+      "manim_visual_cue": "同屏展示两个 dr、dθ、dz 完全相同的扇柱：内圈 r=0.75 用暖橙色(#F59E0B)，外圈 r=2.55 用活力蓝(#0EA5E9)，拉大视觉对比；左上放两张说明卡，右上放雅可比公式卡。"
+    },
+    {
+      "scene_class": "S4Infinitesimal",
+      "header": "当 dr、dθ → 0，扇柱近似为平坦长方体",
+      "duration_sec": 29,
+      "text": "细心的同学可能会问：外弧比内弧长一点，直接用内弧长乘出来准确吗？在三重积分里，我们会把 dr 和 dθ 无限缩小。它多出来的那一点点，是二分之一 dr 的平方乘以 dθ dz，属于更高阶的无穷小。当 dr 趋近于零时，小扇柱弯曲得几乎像一块平坦的长方体，三条棱长直接相乘，就是 r dr dθ dz。",
+      "latex_overlays": ["dV_{\\text{exact}} = r\\,dr\\,d\\theta\\,dz + \\frac{1}{2}(dr)^2 d\\theta\\,dz"],
+      "cn_labels": ["末项为高阶无穷小，dr → 0 时可忽略", "相对误差 ≈ 18.3%", "相对误差 ≈ 11.2%", "相对误差 → 0%"],
+      "layout_zone": ["top", "upper_left", "upper_right"],
+      "camera": { "phi_deg": 58, "theta_deg": -42, "zoom": 1.08, "motion": "static_closeup" },
+      "manim_visual_cue": "扇柱从大(蓝)→中(绿)→小(橙)分三步缩小，右上角误差卡片先 FadeOut 再 FadeIn 避免文字叠影，左上角保留精确体积展开公式。"
+    },
+    {
+      "scene_class": "S5Summary",
+      "header": "考研速记：柱坐标三重积分",
+      "duration_sec": 30,
+      "text": "最后记住一句话就能秒杀：柱坐标切蛋糕，弧长等于 r dθ，所以体积微元别漏 r。做题时第一步把 x、y 换成 r cos θ 和 r sin θ，第二步直接把 dV 写成 r dr dθ dz，再按先 z、后 r、再 θ 定好上下限即可。下个微课，我们用同样的方法秒懂球坐标为什么多出 r 方 sin φ。",
+      "latex_overlays": ["\\iiint_{\\Omega} f(x,y,z)\\,dV = \\iiint_{\\Omega'} f(r\\cos\\theta,\\,r\\sin\\theta,\\,z)\\,r\\,dr\\,d\\theta\\,dz"],
+      "cn_labels": ["换元别漏 r · 定限口诀：先 z、后 r、再 θ", "下节预告：球坐标为什么多出 r² sin φ ？"],
+      "layout_zone": ["center_upper"],
+      "camera": { "phi_deg": 62, "theta_deg": -45, "zoom": 0.76, "motion": "slow_orbit_bg" },
+      "manim_visual_cue": "3D 场景淡化为背景缓慢旋转，画面居中偏上(shift UP*0.65)弹出白底圆角公式卡片，下节预告胶囊紧贴卡片下方，仍保持在底部字幕安全线之上。"
+    }
+  ]
+}
+```

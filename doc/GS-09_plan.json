@@ -1,0 +1,222 @@
+{
+  "chapter_code": "GS-09",
+  "chapter_name": "二重积分",
+  "course_bible_version": "v1.0",
+  "pilot_status": "PHASE_0_PILOT_CHAPTER_1",
+  "target_exams_overview": "全章主体为数一/二/三高频通考压轴计算题，附 1 节数三专属反常二重积分微课；质心/形心/转动惯量等几何物理应用([数一, 数二])在 GS-09-06 提示公式并归入跨章应用卡或选修小节。",
+  "prerequisites": [
+    "GS-04 一元函数积分学（牛顿-莱布尼茨、换元、分部、反常积分敛散）",
+    "GS-08 多元函数微分学（二元函数曲面几何意义、极值与等高线基础）"
+  ],
+  "downstream_links": [
+    "GS-10 三重积分（直接由 GS-09-03 极坐标升维至柱坐标 calc_ch09_cylindrical_dv 与球坐标）",
+    "GS-11 曲线与曲面积分（格林公式把曲线积分转为二重积分）[数一]",
+    "GL-03 二维随机变量及其分布（联合概率/边缘投影/区域定限直接复用 GS-09-02 定限心法）[数一, 数三]"
+  ],
+  "chapter_notation_lock": {
+    "area_element": "d\\sigma",
+    "polar_radius": "r",
+    "polar_angle": "\\theta",
+    "polar_note": "统一用 r 而非 rho；仅在 GS-09-03/06 口头提醒一次部分真题也记作 rho。",
+    "default_voice": "zh-CN-YunxiNeural",
+    "default_voice_rate": "+4%",
+    "theme": "light_v2"
+  },
+  "top_5_student_misconceptions": [
+    "1. 只记住了奇偶性口诀，忘了先检查积分区域 D 是否真的关于坐标轴对称。",
+    "2. 极坐标积分直接写 dr dθ，漏乘核心因子 r，或偏心圆 θ 上下限错写成 [0, π] 而不是 [-π/2, π/2]。",
+    "3. 换序时只靠死背不等式瞎翻，画不出区域交点导致漏拆成两块积分。",
+    "4. 遇到含 |x-y|、max{x,y} 或分段函数直接硬套单一积分公式，忘记用分界线劈开区域。",
+    "5. [数三] 算无界区域反常二重积分时漏检查被积函数变号/发散或直接用有界对称性乱抵消。"
+  ],
+  "reusable_3d_assets": [
+    "SurfaceMesh_CurvedRoof（曲顶柱体曲面网格 + 底面区域投影阴影）",
+    "PolarWedgeElement（扇环微元，直接与 calc_ch09_cylindrical_dv 共用，压平高度为 2D 扇环）",
+    "RegionBoundary2D（直角 X/Y 型扫描射线 + 极坐标原点出发射线扫描器）",
+    "SymmetryMirrorPlane（x=0 / y=0 / y=x 半透明镜像折叠平面 + 正负体积对冲着色）",
+    "PaperSketchTransition（3D phi=4° 俯视压平后褪色成手绘黑线草图的转场组件）"
+  ],
+  "episodes": [
+    {
+      "episode_code": "GS-09-01-ALL",
+      "lesson_id": "gs09_01_overview",
+      "title": "一张图看懂二重积分：概念、性质与4大武器决策树",
+      "module": "头（体系导览）",
+      "template": "C",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 360,
+      "core_goal": "建立二重积分=曲顶柱体有向体积的直觉，掌握估值/比较大小与中值定理，形成做题选法决策树。",
+      "signature_visual_moment": "曲面下竖直小柱子从粗到细密铺成曲顶柱体（z<0 区域染 #F43F5E 负体积），随后拉远变成 4 条分支的解题工具决策树（对称→换序→极坐标→分域）。",
+      "paper_2d_bridge": "提示考研选择题常考“区域相同比函数大小”与“估值不等式”，草稿纸先画区域 D 边界再找 f(x,y) 最值。",
+      "latex_anchors": [
+        "\\iint_D f(x,y)\\,d\\sigma",
+        "mS \\le \\iint_D f(x,y)\\,d\\sigma \\le MS",
+        "f(\\xi,\\eta)S = \\iint_D f(x,y)\\,d\\sigma"
+      ],
+      "depends_on": [],
+      "exam_archetypes_covered": ["几何意义", "积分大小比较", "估值与中值定理", "选法策略"],
+      "web_3d_microtask": "拖动网格密度 N 滑块（4→32），观察小柱体积总和逼近真实体积，并勾选“显示负值曲面”观察抵消。",
+      "quiz_anchors": {
+        "q1_isomorphic": "同一圆形/三角形区域上比较 ln(x+y)、(x+y)、(x+y)^2 积分大小。",
+        "q2_trap": "包含正负区域的估值误判（或中值定理中忘记闭区域连通与连续性条件）。"
+      }
+    },
+    {
+      "episode_code": "GS-09-02-ALL",
+      "lesson_id": "gs09_02_cartesian_swap",
+      "title": "直角坐标定限与交换积分次序：一招穿线不漏块",
+      "module": "身（核心操作）",
+      "template": "B",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 340,
+      "core_goal": "彻底掌握 X 型/Y 型“穿线定限”，遇到积不出来的内层函数（如 e^(y^2)、sin(x)/x）能零失误交换积分次序。",
+      "signature_visual_moment": "先在曲顶柱体上展示“切片累计”的 3D 含义，再平滑压成 phi=4° 俯视 2D 纸面，用 #0EA5E9 竖直射线与 #10B981 横向射线扫过曲边区域，撞上折点时自动弹出虚线分割。",
+      "paper_2d_bridge": "手绘 3 步口诀：由原限反写不等式 → 画出交点草图 → 换方向穿线“先穿后穿定内限，最左最右/最下最上定外限”。",
+      "latex_anchors": [
+        "\\int_a^b dx \\int_{\\varphi_1(x)}^{\\varphi_2(x)} f(x,y)\\,dy",
+        "\\int_c^d dy \\int_{\\psi_1(y)}^{\\psi_2(y)} f(x,y)\\,dx",
+        "\\int_0^1 dx \\int_x^1 e^{y^2}\\,dy"
+      ],
+      "depends_on": ["GS-09-01-ALL"],
+      "exam_archetypes_covered": ["直角坐标累次积分", "不可积内层必须换序", "分段拆分区域"],
+      "web_3d_microtask": "切换 X型/Y型 扫描方向并拖动扫描线滑块，找出导致上下边界方程发生切换的临界交点。",
+      "quiz_anchors": {
+        "q1_isomorphic": "将标准抛物线与直线围成的二重积分交换次序并计算（如含 e^(y^2)）。",
+        "q2_trap": "换序后必须拆成两块积分之和的题型（检验是否漏写分界点）。"
+      }
+    },
+    {
+      "episode_code": "GS-09-03-ALL",
+      "lesson_id": "gs09_03_polar_dv",
+      "title": "极坐标二重积分：为什么凭空多出一个 r ？",
+      "module": "身（核心直觉）",
+      "template": "A",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 260,
+      "core_goal": "从 2D 扇环弧长 r·dθ、内外圈远近对比、雅可比与高阶无穷小三重视角吃透面积微元 r dr dθ（与三维柱坐标同源复用）。",
+      "signature_visual_moment": "同屏对比 dr、dθ 完全相同的内圈扇环（#F59E0B 窄）与外圈扇环（#0EA5E9 宽），再缩放展示误差项 (1/2)(dr)^2 dθ → 0；结尾无缝预告偏心圆定限与数一柱坐标。",
+      "paper_2d_bridge": "考场见到圆域 x^2+y^2 或被积函数含 f(x^2+y^2)、y/x 时立即换元，并养成写完坐标马上补粗一个 r 的肌肉记忆。",
+      "latex_anchors": [
+        "d\\sigma = r\\,dr\\,d\\theta",
+        "|J| = \\left|\\frac{\\partial(x,y)}{\\partial(r,\\theta)}\\right| = r",
+        "d\\sigma_{\\text{exact}} = r\\,dr\\,d\\theta + \\frac{1}{2}(dr)^2 d\\theta"
+      ],
+      "depends_on": ["GS-09-01-ALL"],
+      "exam_archetypes_covered": ["极坐标换元本质", "雅可比行列式直观", "误差阶验证"],
+      "web_3d_microtask": "拖动 r 与 dr 滑块，实时查看扇环近似误差百分比变化，并切换“内圈 vs 外圈”比较面积倍数。",
+      "quiz_anchors": {
+        "q1_isomorphic": "圆环/四分之一圆域上含 sqrt(x^2+y^2) 的标准极坐标计算。",
+        "q2_trap": "漏写 r 与同时出现 x^2+y^2 和 sin(sqrt(x^2+y^2)) 需要极坐标后接凑微分/分部积分。"
+      }
+    },
+    {
+      "episode_code": "GS-09-04-ALL",
+      "lesson_id": "gs09_04_polar_limits",
+      "title": "极坐标定限防翻车：偏心圆与射线穿法三件套",
+      "module": "身（核心操作）",
+      "template": "B",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 310,
+      "core_goal": "熟练处理原点在域内、域界、域外三种位置关系下的极坐标定限，彻底攻克偏心圆 x^2+y^2=2ax/2ay 与直线切分。",
+      "signature_visual_moment": "紫色(#7C3AED)极射线从原点逆时针扫过三类经典区域（同心圆/偏心圆 x^2+y^2<=2x/域外圆弧），动态绘出 r_in(θ) 到 r_out(θ) 的高亮线段，同时右侧标出 θ_min→θ_max 错例红区。",
+      "paper_2d_bridge": "草稿纸只画“圆+原点+两根切线”，记住偏心圆 x^2+y^2=2ax 在右半平面 θ 范围是 [-π/2, π/2]，而不是 [0, π]（上半偏心圆才是 [0, π]）。",
+      "latex_anchors": [
+        "x^2+y^2=2ax \\Rightarrow r=2a\\cos\\theta",
+        "x^2+y^2=2ay \\Rightarrow r=2a\\sin\\theta",
+        "\\int_{\\alpha}^{\\beta} d\\theta \\int_{r_1(\\theta)}^{r_2(\\theta)} f(r\\cos\\theta,r\\sin\\theta)\\,r\\,dr"
+      ],
+      "depends_on": ["GS-09-03-ALL"],
+      "exam_archetypes_covered": ["偏心圆定限", "原点在域外双边界 r1 到 r2", "直角限反转为极坐标限"],
+      "web_3d_microtask": "拖动 θ 滑块旋转极射线，分别切换“原点在内部 / 边界 / 外部”三种圆域，找出射线穿入与穿出方程。",
+      "quiz_anchors": {
+        "q1_isomorphic": "将给定的直角坐标圆域累次积分转化为极坐标并计算。",
+        "q2_trap": "偏心圆与直线 y=x 交叠（如第一象限部分）导致 θ 上下限极易误判或漏分两段。"
+      }
+    },
+    {
+      "episode_code": "GS-09-05-ALL",
+      "lesson_id": "gs09_05_symmetry",
+      "title": "对称性与轮换对称：先看域再看函数，别乱秒杀！",
+      "module": "身（防坑诊所）",
+      "template": "D",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 300,
+      "core_goal": "建立“普通对称（轴对称+原点）”与“轮换对称（x↔y）”的严格检验流程，杜绝“看奇函数就直接写 0”的考场惨案。",
+      "signature_visual_moment": "先故意演示一个不对称区域上套奇偶性消成 0 的错解，半透明镜像折叠平面撞出 #F43F5E 红区错位警示；随后切回对称圆/菱形，左右等大反号体积一合即归零，并用 y=x 镜像拼出轮换对称等价公式。",
+      "paper_2d_bridge": "拿到二重积分先花 5 秒做两步安检：① 画 D 看是否关于 x 轴/y 轴/原点/y=x 对称（含补形切分思想）；② 对称成立才拆被积函数。",
+      "latex_anchors": [
+        "\\iint_D f(x,y)\\,d\\sigma = \\iint_D f(y,x)\\,d\\sigma",
+        "\\iint_D f(x,y)\\,d\\sigma = \\frac{1}{2}\\iint_D [f(x,y)+f(y,x)]\\,d\\sigma",
+        "f(-x,y) = -f(x,y) \\Rightarrow I = 0"
+      ],
+      "depends_on": ["GS-09-01-ALL", "GS-09-02-ALL"],
+      "exam_archetypes_covered": ["普通奇偶对称", "轮换对称凑 x^2+y^2 或 1", "偏心区域拆分后用对称"],
+      "web_3d_microtask": "点击“折叠镜像面”开关，对比对称域与轻微偏移后的不对称域，观察左右正负体积差值是否真为 0。",
+      "quiz_anchors": {
+        "q1_isomorphic": "关于 y=x 对称区域上利用轮换对称将 x/(x+y) 或 sin^2x 化简秒算。",
+        "q2_trap": "区域 D 关于 y=x 对称但不关于坐标轴对称（如第一象限三角形）或偏心圆关于 x 轴对称但不关于 y 轴对称的陷阱题。"
+      }
+    },
+    {
+      "episode_code": "GS-09-06-ALL",
+      "lesson_id": "gs09_06_exam_playbook",
+      "title": "二重积分真题拆解：3 大高频组合题的标准落笔流",
+      "module": "尾（真题实战）",
+      "template": "B",
+      "target_exams": ["数一", "数二", "数三"],
+      "estimated_sec": 480,
+      "core_goal": "把前 5 节单点工具串成考场满分流水线：攻克绝对值/max 分段分域、对称+极坐标组合、换序+变限综合（并附数一/二质心形心公式接口）。",
+      "signature_visual_moment": "用分界线 y=x / x^2+y^2=1 一刀将积分曲面“剖开”染色成两块独立子区域，右侧动态走完“安检→分域→选系→定限→算完验正负”5 步清单，末尾压平为干净考场草图。",
+      "paper_2d_bridge": "演示完整考场答题纸得分步，提醒最后花 3 秒用几何符号估测结果正负与量级（防计算粗心丢 6 分）。",
+      "latex_anchors": [
+        "\\iint_D |x^2+y^2-1|\\,d\\sigma",
+        "\\iint_D \\max\\{xy, 1\\}\\,d\\sigma",
+        "\\bar{x} = \\frac{\\iint_D x\\,d\\sigma}{\\iint_D d\\sigma}"
+      ],
+      "depends_on": ["GS-09-02-ALL", "GS-09-04-ALL", "GS-09-05-ALL"],
+      "exam_archetypes_covered": ["绝对值/max分域大题", "极坐标+对称综合计算", "结果正负验算", "数一/二几何物理应用接口"],
+      "web_3d_microtask": "拖动分界参数 k 滑块切分区域 D，查看绝对值正负片区体积实时变化，验证拆分开算之和。",
+      "quiz_anchors": {
+        "q1_isomorphic": "含 |x+y-1| 或分段函数的三角形/正方形/圆环大题。",
+        "q2_trap": "需先用对称性删掉奇项再切极坐标（若直接硬算计算量爆炸甚至出错）的组合真题变形。"
+      }
+    },
+    {
+      "episode_code": "GS-09-07-S3",
+      "lesson_id": "gs09_07_improper_s3",
+      "title": "【数三专属】无界区域上的反常二重积分怎么算？",
+      "module": "尾（卷种插件）",
+      "template": "A",
+      "target_exams": ["数三"],
+      "estimated_sec": 250,
+      "core_goal": "补齐数三考纲独家要求：理解有界区域 D_R 向无穷扩张取极限的直觉，熟练用直角坐标或极坐标计算典型无界区域反常二重积分（如 e^(-(x^2+y^2)) 型）。",
+      "signature_visual_moment": "半径 R 从 1 动态扩大到无穷，#0EA5E9 曲面裙摆逐渐贴近 xy 平面；对比收敛曲面（体积逼近定值 π/4）与发散曲面（体积随 ln R 无限炸高，染 #F43F5E）。",
+      "paper_2d_bridge": "遇到第一象限/全平面且含 e^(-(x^2+y^2)) 或 1/(1+x^2+y^2)^p，优先上极坐标把边界写成 r∈[0,+∞)，把 r dr 凑微分拿满分。",
+      "latex_anchors": [
+        "\\iint_{D} f(x,y)\\,d\\sigma = \\lim_{R\\to+\\infty}\\iint_{D_R} f(x,y)\\,d\\sigma",
+        "\\int_0^{\\pi/2} d\\theta \\int_0^{+\\infty} e^{-r^2}\\,r\\,dr = \\frac{\\pi}{4}",
+        "\\int_0^{+\\infty} \\frac{r}{(1+r^2)^p}\\,dr"
+      ],
+      "depends_on": ["GS-09-03-ALL", "GS-09-04-ALL"],
+      "exam_archetypes_covered": ["无界区域反常二重积分计算", "极坐标凑微分与收敛参数 p 判定"],
+      "web_3d_microtask": "拖动上界半径 R（1→10），对比 e^(-r^2) 与 1/(1+r^2) 的累积体积曲线是否趋近水平渐近线。",
+      "quiz_anchors": {
+        "q1_isomorphic": "第一象限或圆外无界区域上含 e^(-(x^2+y^2)) / (x+y)e^(-(x+y)) 的计算。",
+        "q2_trap": "需判断参数 p 取何值时无界区域反常二重积分收敛并求其值（易漏写凑微分系数 1/2）。"
+      }
+    }
+  ],
+  "chapter_asset_bonus": {
+    "speedrun_90s_id": "gs09_speedrun_90s",
+    "note": "全章渲染完成后，零额外成本混剪 gs09_01~06 核心名场面，生成 90 秒考前速通引流短视频。"
+  },
+  "syllabus_coverage_audit": {
+    "concept_and_properties": "COVERED (GS-09-01)",
+    "cartesian_and_swap_order": "COVERED (GS-09-02)",
+    "polar_coordinates_and_jacobian": "COVERED (GS-09-03, GS-09-04)",
+    "symmetry_and_rotation_symmetry": "COVERED (GS-09-05)",
+    "piecewise_abs_exam_patterns": "COVERED (GS-09-06)",
+    "improper_double_integral_s3_only": "COVERED (GS-09-07-S3)",
+    "physics_centroid_note_s1_s2": "LINKED in GS-09-06 (建议后续按需在应用附录补 1 节微卡: 质心/形心/转动惯量)"
+  }
+}

@@ -1,0 +1,5 @@
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/01_S1Hook_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/02_S2TopProjection_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/03_S3RadialCompare_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/04_S4Infinitesimal_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/05_S5Summary_muxed.mp4'

@@ -1,0 +1,5 @@
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/gs09_02_cartesian_swap/01_S1ExamTrap_preview_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/gs09_02_cartesian_swap/02_S2Signals_preview_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/gs09_02_cartesian_swap/03_S3BranchCompare_preview_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/gs09_02_cartesian_swap/04_S4PaperSteps_preview_muxed.mp4'
+file 'C:/Users/Administrator/kaoyan-math-factory/build_tmp/gs09_02_cartesian_swap/05_S5Summary_preview_muxed.mp4'
